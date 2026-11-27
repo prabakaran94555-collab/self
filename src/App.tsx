@@ -27,12 +27,20 @@ import {
   X,
   Menu,
   ChevronRight,
+  ChevronLeft,
   ShieldCheck,
   Star,
   Activity,
   CpuIcon,
-  Rocket
+  Rocket,
+  Images,
+  ZoomIn
 } from 'lucide-react';
+
+interface ProjectGalleryImage {
+  src: string;
+  caption: string;
+}
 
 interface ProjectItem {
   id: string;
@@ -43,6 +51,7 @@ interface ProjectItem {
   image: string;
   link: string;
   featured: boolean;
+  gallery?: ProjectGalleryImage[];
 }
 
 interface InternshipItem {
@@ -52,6 +61,7 @@ interface InternshipItem {
   description: string;
   skills: string[];
   image?: string;
+  gallery?: ProjectGalleryImage[];
 }
 
 interface CertificationItem {
@@ -80,31 +90,78 @@ export default function App() {
   };
 
   // Editable states for user photo uploads
-  const [profileImage, setProfileImage] = useState<string>("https://images.unsplash.com/photo-1595152772835-219674b2a8a6?auto=format&fit=crop&w=600&q=80");
+  const [profileImage, setProfileImage] = useState<string>("/assets/aistudio/praba_resue_picture__3c70b266.png");
   const [resumeModalOpen, setResumeModalOpen] = useState<boolean>(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
+  const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
+  const [activeGalleryIdx, setActiveGalleryIdx] = useState<number>(0);
+  const [enlargedImage, setEnlargedImage] = useState<{
+    src: string;
+    title: string;
+    subtitle?: string;
+    gallery?: ProjectGalleryImage[];
+    activeIdx?: number;
+  } | null>(null);
 
   // Projects state with photo upload support
   const [projects, setProjects] = useState<ProjectItem[]>([
     {
       id: 'agri-sync',
       title: 'AGRI-SYNC – Smart Agricultural Management Platform',
-      category: 'Full Stack & AgriTech',
-      description: 'Developed a full-stack smart agricultural management platform to support farmers with monitoring and management tools, integrating crop health analytics, weather advisory, and automated irrigation triggers using Java, Spring Boot, and modern web tech.',
-      tech: ['Java', 'Spring Boot', 'HTML/CSS', 'MySQL', 'Bootstrap'],
+      category: 'AgriTech & Cloud Deployment',
+      description: 'Developed a smart agricultural management platform to support farmers with monitoring and management tools, integrating crop health analytics, weather advisory, and automated irrigation workflows using Google AI Studio, GitHub, and Vercel Connection.',
+      tech: ['Google AI Studio', 'GitHub', 'Vercel Connection'],
       image: 'https://images.unsplash.com/photo-1625246333195-78d9c38ad449?auto=format&fit=crop&w=800&q=80',
-      link: '#',
+      link: 'https://my-gemini-api-nine.vercel.app/',
       featured: true
     },
     {
       id: 'footstep-power',
-      title: 'Footstep Power Generator (IoT & Embedded)',
-      category: 'Embedded Systems / IoT',
-      description: 'Developed an embedded systems-based footstep power generator project to convert mechanical footstep energy into usable electrical power, applying basics of embedded systems, piezoelectric sensors, STM32/ESP32, and IoT monitoring dashboards.',
-      tech: ['Embedded C', 'ESP32', 'STM32', 'IoT Sensors', 'Arduino'],
-      image: 'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=800&q=80',
+      title: 'Footstep Generator Dual System',
+      category: 'Power Generator System',
+      description: 'Developed a dual-system footstep power generator (Piezo + Dynamo) designed at Dhanalakshmi Srinivasan University for Science Tech Fest 2025. Captures mechanical footstep energy through both piezoelectric sensors and a rack-and-pinion dynamo mechanism, monitored via Arduino UNO and a 16x2 LCD voltage display.',
+      tech: ['Dual System Integration', 'Arduino UNO', 'Piezoelectric'],
+      image: '/assets/aistudio/WhatsApp_Image_2026-11-25_at_12.41.16__1__6fa9ebb1.jpeg',
       link: '#',
-      featured: true
+      featured: true,
+      gallery: [
+        {
+          src: '/assets/aistudio/WhatsApp_Image_2026-11-25_at_12.41.16_a8b61430.jpeg',
+          caption: 'Science Tech Fest 2025 (TechSynergy) – Official Project Poster'
+        },
+        {
+          src: '/assets/aistudio/WhatsApp_Image_2026-11-26_at_21.18.44_0cf4db36.jpeg',
+          caption: 'Science Tech Fest 2025 (TechSynergy) – 2nd Prize Trophy & Certificate (Project Expo)'
+        },
+        {
+          src: '/assets/aistudio/WhatsApp_Image_2026-11-25_at_12.41.16__1__6fa9ebb1.jpeg',
+          caption: 'Dual Piezo + Dynamo Prototype Display Setup'
+        },
+        {
+          src: '/assets/aistudio/WhatsApp_Image_2026-11-25_at_12.41.17_0cf12dda.jpeg',
+          caption: 'Spring Suspension & Rack-and-Pinion Dynamo Mechanism'
+        },
+        {
+          src: '/assets/aistudio/WhatsApp_Image_2026-11-25_at_12.41.19_6e7152b5.jpeg',
+          caption: 'Hardware Structure: Springs, Rack Gear & Top Piezo Array'
+        },
+        {
+          src: '/assets/aistudio/WhatsApp_Image_2026-11-25_at_12.41.19__1__5da35da3.jpeg',
+          caption: 'Piezoelectric Disc Array Wired on Footstep Board'
+        },
+        {
+          src: '/assets/aistudio/WhatsApp_Image_2026-11-25_at_12.41.18__2__404a13c9.jpeg',
+          caption: 'Arduino UNO, Rectifier Breadboard Circuit & 16x2 LCD Module'
+        },
+        {
+          src: '/assets/aistudio/WhatsApp_Image_2026-11-25_at_12.41.18__1__b213f556.jpeg',
+          caption: 'JHD 162A 16x2 LCD Module Displaying Footstep Voltage'
+        },
+        {
+          src: '/assets/aistudio/WhatsApp_Image_2026-11-25_at_12.41.18_c88f5d20.jpeg',
+          caption: 'Backlit LCD Live Readout (Footsteps: 0.00V)'
+        }
+      ]
     }
   ]);
 
@@ -114,37 +171,238 @@ export default function App() {
       role: 'Industrial Intern',
       company: 'Aavin Industries',
       period: 'Recent',
-      description: 'Learned dairy processing operations, automated quality control systems, and studied state-level agriculture machinery information and usage.',
-      skills: ['Dairy Processing', 'Agri Machinery', 'Quality Operations'],
-      image: 'https://images.unsplash.com/photo-1500937386664-56d1dfef3854?auto=format&fit=crop&w=800&q=80'
+      description: 'Learned dairy processing operations and automated quality control systems.',
+      skills: ['Dairy Processing', 'Quality Operations'],
+      image: '/assets/aistudio/image_e78664a5.png'
     },
     {
-      role: 'Data Science Intern — Entrepreneurship in Agriculture',
+      role: 'Entrepreneurship in Agriculture',
       company: 'AgriTech Innovation Cell',
-      period: 'Recent',
-      description: 'Learned data science fundamentals with a focus on entrepreneurship and innovation in the agriculture sector, predictive crop yield modeling, and market analysis.',
-      skills: ['Data Analytics', 'Agripreneurship', 'Python / SQL'],
-      image: 'https://images.unsplash.com/photo-1530836369250-ef72a3f5cda8?auto=format&fit=crop&w=800&q=80'
+      period: '01 – 05 Sep 2025',
+      description: 'Training on Agricultural Engineering Technologies for Entrepreneurial Opportunities at State Agricultural Machinery Information Data Centre (SAMIDC), focusing on agri-business innovation and market development.',
+      skills: [],
+      image: '/assets/aistudio/WhatsApp_Image_2026-11-25_at_14.44.33_f5a82cf2.jpeg',
+      gallery: [
+        {
+          src: '/assets/aistudio/WhatsApp_Image_2026-11-25_at_14.44.33_f5a82cf2.jpeg',
+          caption: 'Official Training Certificate – State Agricultural Machinery Information Data Centre (SAMIDC)'
+        },
+        {
+          src: '/assets/aistudio/image_9df8b8ab.png',
+          caption: 'State Agricultural Machinery Information Data Centre (SAMIDC), Nandanam, Chennai'
+        },
+        {
+          src: '/assets/aistudio/WhatsApp_Image_2026-11-25_at_15.17.28__1__63b7623c.jpeg',
+          caption: 'Group Photo at State Agricultural Machinery Information Data Centre (SAMIDC), Chennai'
+        },
+        {
+          src: '/assets/aistudio/WhatsApp_Image_2026-11-25_at_15.17.19_fbb8f4a2.jpeg',
+          caption: 'Valasumani Farm Machines – Harvester & Thresher Technical Briefing'
+        },
+        {
+          src: '/assets/aistudio/WhatsApp_Image_2026-11-25_at_15.17.13_907a10dd.jpeg',
+          caption: 'Agricultural Drone Technology Seminar Session'
+        },
+        {
+          src: '/assets/aistudio/WhatsApp_Image_2026-11-25_at_15.17.14__1__5bdb5f7e.jpeg',
+          caption: 'AGMARK Grading & Quality Standards Lecture'
+        },
+        {
+          src: '/assets/aistudio/WhatsApp_Image_2026-11-25_at_15.17.28_6c37322a.jpeg',
+          caption: 'Smart Farming & Drone Applications Interactive Discussion'
+        },
+        {
+          src: '/assets/aistudio/WhatsApp_Image_2026-11-25_at_15.17.27__1__315ed7b2.jpeg',
+          caption: 'Hands-on Demonstration of Sectionised Engine & Pump Cut Models'
+        },
+        {
+          src: '/assets/aistudio/WhatsApp_Image_2026-11-25_at_15.17.14_1f2c51a9.jpeg',
+          caption: 'Agri-Entrepreneurship & Drone Operations Classroom Briefing'
+        },
+        {
+          src: '/assets/aistudio/WhatsApp_Image_2026-11-25_at_15.17.12__1__d84d34b5.jpeg',
+          caption: 'Grain Processing & Threshing Machinery Inspection'
+        },
+        {
+          src: '/assets/aistudio/WhatsApp_Image_2026-11-25_at_15.17.18_4dcd1b96.jpeg',
+          caption: 'Power Tiller, Plough & Rotary Tillage Implements Session'
+        },
+        {
+          src: '/assets/aistudio/WhatsApp_Image_2026-11-25_at_15.17.12_21a6f6a4.jpeg',
+          caption: 'Field Implements & Soil Preparation Machinery Overview'
+        },
+        {
+          src: '/assets/aistudio/WhatsApp_Image_2026-11-25_at_15.17.34_dbcb2fc6.jpeg',
+          caption: 'Cutaway View of Tractor Starter & Drive Gear Assembly'
+        },
+        {
+          src: '/assets/aistudio/WhatsApp_Image_2026-11-25_at_15.17.31_67b3937c.jpeg',
+          caption: 'Sectionised Instruction Model of Four-Stroke Diesel Engine'
+        },
+        {
+          src: '/assets/aistudio/WhatsApp_Image_2026-11-25_at_15.17.30__2__4d6c6b2f.jpeg',
+          caption: 'Sectionised Instruction Model of Two-Stroke Petrol Engine'
+        },
+        {
+          src: '/assets/aistudio/WhatsApp_Image_2026-11-25_at_15.17.35_adc98ed5.jpeg',
+          caption: 'Internal Camshaft & Valve Train Cutaway Study'
+        },
+        {
+          src: '/assets/aistudio/WhatsApp_Image_2026-11-25_at_15.17.33_c9fa199c.jpeg',
+          caption: 'Crankshaft, Connecting Rods & Piston Rings Cutaway Model'
+        },
+        {
+          src: '/assets/aistudio/WhatsApp_Image_2026-11-25_at_15.17.15_95de63ba.jpeg',
+          caption: 'Digital Agriculture Portal & Entrepreneurship Session'
+        },
+        {
+          src: '/assets/aistudio/WhatsApp_Image_2026-11-25_at_15.17.16__1__39a65507.jpeg',
+          caption: 'Tractor Mechanism & Operator Controls Walkthrough'
+        },
+        {
+          src: '/assets/aistudio/WhatsApp_Image_2026-11-25_at_15.17.27_98070f8e.jpeg',
+          caption: 'Entrepreneurial Opportunities Seminar at SAMIDC'
+        },
+        {
+          src: '/assets/aistudio/WhatsApp_Image_2026-11-25_at_15.17.16_faeba824.jpeg',
+          caption: 'Micro-Irrigation & Mist Tunnel Demonstration Garden'
+        },
+        {
+          src: '/assets/aistudio/WhatsApp_Image_2026-11-25_at_15.17.29_2d397c17.jpeg',
+          caption: 'John Deere 5045 D Tractor Practical Cabin Inspection'
+        },
+        {
+          src: '/assets/aistudio/WhatsApp_Image_2026-11-25_at_15.17.32_41863a31.jpeg',
+          caption: 'Tractor Flywheel & Clutch Housing Cutaway'
+        },
+        {
+          src: '/assets/aistudio/WhatsApp_Image_2026-11-25_at_15.17.31__1__54331343.jpeg',
+          caption: 'Diesel Fuel Injection Lines & Turbocharger Cutaway'
+        },
+        {
+          src: '/assets/aistudio/WhatsApp_Image_2026-11-25_at_15.17.29__1__1d94da15.jpeg',
+          caption: 'Full-Scale Tractor Chassis, Drivetrain & Axle Cutaway'
+        },
+        {
+          src: '/assets/aistudio/WhatsApp_Image_2026-11-25_at_15.17.30_fe3fe700.jpeg',
+          caption: 'Multi-Speed Tractor Gearbox & Transmission Cutaway'
+        },
+        {
+          src: '/assets/aistudio/WhatsApp_Image_2026-11-25_at_15.17.30__1__72cfbad7.jpeg',
+          caption: 'Engine Cooling, Radiator & Steering Linkage Cutaway'
+        }
+      ]
     },
     {
       role: 'Embedded Systems Intern',
       company: 'IPCS Global',
-      period: 'Recent',
-      description: 'Learned embedded systems concepts and hands-on implementation using microcontroller platforms (Arduino, ESP32, STM32) and sensor interfacing.',
+      period: '20 Jun – 10 Jul 2026',
+      description: 'Learned embedded systems concepts and hands-on implementation using microcontroller platforms (Arduino, ESP32, STM32) and sensor interfacing at IPCS Global, Tambaram.',
       skills: ['Microcontrollers', 'Embedded C', 'Circuit Design', 'IoT Protocols'],
-      image: 'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=800&q=80'
+      image: '/assets/aistudio/WhatsApp_Image_2026-11-25_at_15.04.52_930d3f50.jpeg',
+      gallery: [
+        {
+          src: '/assets/aistudio/WhatsApp_Image_2026-11-25_at_15.04.52_930d3f50.jpeg',
+          caption: 'IPCS Global Certificate of Internship – Embedded Systems, Tambaram'
+        },
+        {
+          src: '/assets/aistudio/WhatsApp_Image_2026-11-25_at_15.35.39_88aea0cc.jpeg',
+          caption: 'STM32 Nucleo Board Connected via USB with Breadboard LED Circuit'
+        },
+        {
+          src: '/assets/aistudio/WhatsApp_Image_2026-11-25_at_15.35.34_d5daeb41.jpeg',
+          caption: 'Breadboard Resistors & Glowing LEDs Interfaced with STM32 Nucleo'
+        },
+        {
+          src: '/assets/aistudio/WhatsApp_Image_2026-11-25_at_15.35.36_2e5727e1.jpeg',
+          caption: 'STM32F401RE Nucleo Hardware Alongside STM32F401RE Block Diagram'
+        },
+        {
+          src: '/assets/aistudio/WhatsApp_Image_2026-11-25_at_15.35.34__2__7783334e.jpeg',
+          caption: 'STM32CubeIDE Register-Level GPIOB Output Code (led4)'
+        },
+        {
+          src: '/assets/aistudio/WhatsApp_Image_2026-11-25_at_15.35.33_191da5ca.jpeg',
+          caption: 'STM32 Nucleo & Breadboard LED Wiring with Circuit Schematic'
+        },
+        {
+          src: '/assets/aistudio/WhatsApp_Image_2026-11-25_at_15.35.33__1__81f4c20d.jpeg',
+          caption: 'Breadboard LED & Resistor Array Interfaced with STM32 Nucleo'
+        },
+        {
+          src: '/assets/aistudio/WhatsApp_Image_2026-11-25_at_15.35.32_88aea0cc.jpeg',
+          caption: 'Overhead View of STM32 Nucleo Multi-LED GPIO Test Setup'
+        },
+        {
+          src: '/assets/aistudio/WhatsApp_Image_2026-11-25_at_15.35.31_0a1e40b0.jpeg',
+          caption: 'STM32CubeIDE 4-Bit LCD Interface Code (HELLO STM32)'
+        },
+        {
+          src: '/assets/aistudio/WhatsApp_Image_2026-11-25_at_15.35.31__3__d6dcfd1a.jpeg',
+          caption: 'STM32CubeIDE Push-Button Input (PC13) & LED Output (PA5) Register Code'
+        },
+        {
+          src: '/assets/aistudio/WhatsApp_Image_2026-11-25_at_15.35.32__1__526a76df.jpeg',
+          caption: 'Dual-LED Illumination Test on Breadboard with STM32 Nucleo'
+        },
+        {
+          src: '/assets/aistudio/WhatsApp_Image_2026-11-25_at_15.35.31__2__562f97c9.jpeg',
+          caption: 'STM32CubeIDE 4-Bit LCD Initialization & String Display Functions'
+        },
+        {
+          src: '/assets/aistudio/WhatsApp_Image_2026-11-25_at_15.35.30_a8ca8aa7.jpeg',
+          caption: 'STM32CubeIDE Common-Cathode 7-Segment Display Program'
+        },
+        {
+          src: '/assets/aistudio/WhatsApp_Image_2026-11-25_at_15.35.31__1__6ee1a1f2.jpeg',
+          caption: 'STM32CubeIDE lcd_cmd() & lcd_data() 4-Bit Nibble Routines'
+        },
+        {
+          src: '/assets/aistudio/WhatsApp_Image_2026-11-25_at_15.35.34__1__e8a79c62.jpeg',
+          caption: 'Close-Up of Breadboard LED Test Circuit with STM32 Nucleo'
+        },
+        {
+          src: '/assets/aistudio/WhatsApp_Image_2026-11-25_at_15.35.29__1__42f4fda3.jpeg',
+          caption: 'STM32CubeIDE Common-Anode 7-Segment Display Program'
+        },
+        {
+          src: '/assets/aistudio/WhatsApp_Image_2026-11-25_at_15.35.39__1__e8a79c62.jpeg',
+          caption: 'Powered STM32 Nucleo Board Driving Breadboard LED Array'
+        },
+        {
+          src: '/assets/aistudio/WhatsApp_Image_2026-11-25_at_15.35.30__1__0f7756f6.jpeg',
+          caption: 'STM32CubeIDE GPIOA & RCC Register Macro Definitions for 7-Segment'
+        },
+        {
+          src: '/assets/aistudio/WhatsApp_Image_2026-11-25_at_15.35.29_1498d7a0.jpeg',
+          caption: 'STM32CubeIDE Register Offset Definitions (GPIOA_MODER, ODR, RCC_AHB1ENR)'
+        },
+        {
+          src: '/assets/aistudio/WhatsApp_Image_2026-11-25_at_15.35.30__2__ebcd3c91.jpeg',
+          caption: 'STM32CubeIDE Workspace with STM32F401RE Peripheral Projects'
+        },
+        {
+          src: '/assets/aistudio/WhatsApp_Image_2026-11-25_at_15.35.29__2__1498d7a0.jpeg',
+          caption: 'STM32CubeIDE Peripheral Register Pointer Setup for 7-Segment'
+        },
+        {
+          src: '/assets/aistudio/WhatsApp_Image_2026-11-25_at_15.35.28_8dc984b3.jpeg',
+          caption: 'STM32CubeIDE lcd_send4bit() Bit-Shifting Data Routine'
+        },
+        {
+          src: '/assets/aistudio/WhatsApp_Image_2026-11-25_at_15.35.28__1__0e1beb16.jpeg',
+          caption: 'STM32CubeIDE lcd_enable() Pulse & LCD Pin Register Macros'
+        },
+        {
+          src: '/assets/aistudio/WhatsApp_Image_2026-11-25_at_15.35.40_1afa42e8.jpeg',
+          caption: 'STM32F401RE Nucleo MB1136 Interfaced with Wireless RF/GSM Antenna Module'
+        }
+      ]
     }
   ]);
 
   // Certifications state with photo upload support
   const [certifications, setCertifications] = useState<CertificationItem[]>([
-    {
-      title: 'Embedded Systems Certification',
-      issuer: 'IPCS Global',
-      date: '2024',
-      credentialId: 'IPCS-ES-7892',
-      image: 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=800&q=80'
-    },
     {
       title: 'Java Full Stack Development Certification',
       issuer: 'IPCS Global',
@@ -153,18 +411,46 @@ export default function App() {
       image: 'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?auto=format&fit=crop&w=800&q=80'
     },
     {
-      title: 'Hackathon Certificate – Blockchain Technology',
-      issuer: 'Tech Innovation Meet',
-      date: '2023',
-      credentialId: 'TECH-BC-9901',
-      image: 'https://images.unsplash.com/photo-1639762681485-074b7f938ba0?auto=format&fit=crop&w=800&q=80'
+      title: 'Science Tech Fest 2025 (TechSynergy) – II Prize',
+      issuer: 'Dhanalakshmi Srinivasan University (Project Expo)',
+      date: '2025',
+      credentialId: 'TECHSYNERGY-2025-II',
+      image: '/assets/aistudio/WhatsApp_Image_2026-11-26_at_21.18.44_0cf4db36.jpeg'
     },
     {
-      title: 'NCC ‘B’ Certificate & District Level Gold Medal',
-      issuer: 'National Cadet Corps (NCC)',
-      date: '2022',
-      credentialId: 'NCC-TN-GOLD-55',
-      image: 'https://images.unsplash.com/photo-1579202673506-ca3ce28943ef?auto=format&fit=crop&w=800&q=80'
+      title: 'NCC ‘B’ Certificate (Grade ‘A’) & District Gold Medal',
+      issuer: 'National Cadet Corps — 2 (TN) Armd Sqn NCC',
+      date: '02 Sep 2025',
+      credentialId: 'DGNCC/TNP&AN/B/2025/23573',
+      image: '/assets/aistudio/WhatsApp_Image_2026-11-26_at_21.17.52_76342799.jpeg'
+    },
+    {
+      title: 'NCC Combined Annual Training Camp (CATC)',
+      issuer: 'National Cadet Corps — 3 (TN) Composite Tech Coy',
+      date: '24 Dec 2024 – 02 Jan 2025',
+      credentialId: 'TN2023SDA012661',
+      image: '/assets/aistudio/WhatsApp_Image_2026-11-26_at_21.17.54__1__bb94a176.jpeg'
+    },
+    {
+      title: 'Food Processing & Value Addition (Certificate Course)',
+      issuer: 'Dept. of Agriculture Engineering, DSU',
+      date: '10 – 11 Sep 2026',
+      credentialId: 'REG-11523010036',
+      image: '/assets/aistudio/WhatsApp_Image_2026-11-26_at_21.17.52__1__2cc083d0.jpeg'
+    },
+    {
+      title: "DSU HACK-O-VERSE '24 – Hackathon Participation",
+      issuer: 'Dhanalakshmi Srinivasan University',
+      date: '30 – 31 Jan 2024',
+      credentialId: 'DSU-HACKOVERSE-24',
+      image: '/assets/aistudio/WhatsApp_Image_2026-11-26_at_21.17.53_51a76d3f.jpeg'
+    },
+    {
+      title: 'Tea Processing & Tasting Industrial Visit Certificate',
+      issuer: 'Benchmark Tea & Chocolate Factory, Ooty',
+      date: 'Industrial Visit',
+      credentialId: 'BENCHMARK-OOTY',
+      image: '/assets/aistudio/WhatsApp_Image_2026-11-26_at_21.17.54_9c566d42.jpeg'
     }
   ]);
 
@@ -449,7 +735,7 @@ export default function App() {
                     <img 
                       src={profileImage} 
                       alt="Prabakaran" 
-                      className="w-full h-full object-cover rounded-2xl transform group-hover:scale-105 transition-transform duration-500" 
+                      className="w-full h-full object-cover object-[50%_58%] rounded-2xl bg-white transform group-hover:scale-105 transition-transform duration-500" 
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex flex-col justify-end p-4 rounded-3xl">
                       <label className="cursor-pointer bg-gradient-to-r from-emerald-500 to-indigo-600 text-white py-2.5 px-4 rounded-xl font-semibold text-sm text-center shadow-lg hover:opacity-95 flex items-center justify-center space-x-2">
@@ -518,31 +804,31 @@ export default function App() {
                 {
                   category: 'Programming Languages',
                   icon: <Code2 className="w-7 h-7 text-emerald-400" />,
-                  skills: ['Java', 'C', 'JavaScript', 'SQL', 'Embedded C'],
+                  skills: ['Java', 'JavaScript', 'SQL', 'Embedded C'],
                   color: 'from-emerald-500/20 to-teal-500/10'
                 },
                 {
                   category: 'Frameworks & Web',
                   icon: <Layers className="w-7 h-7 text-teal-400" />,
-                  skills: ['Spring Boot', 'HTML5', 'CSS3', 'Bootstrap', 'React (Basics)'],
+                  skills: ['Spring Boot', 'HTML5', 'CSS3', 'Bootstrap'],
                   color: 'from-teal-500/25 to-cyan-500/10'
                 },
                 {
                   category: 'Embedded & IoT',
                   icon: <Cpu className="w-7 h-7 text-indigo-400" />,
-                  skills: ['STM32', 'ESP32', 'Arduino UNO', 'IoT Simulations', 'Piezoelectric Systems'],
+                  skills: ['STM32', 'ESP32', 'Arduino UNO', 'IoT Simulations'],
                   color: 'from-indigo-500/20 to-purple-500/10'
                 },
                 {
                   category: 'Databases & Tools',
                   icon: <Activity className="w-7 h-7 text-cyan-400" />,
-                  skills: ['MySQL', 'Git & GitHub', 'VS Code', 'Eclipse / Spring Tool Suite', 'Proteus Simulation'],
+                  skills: ['MySQL', 'Git & GitHub'],
                   color: 'from-cyan-500/20 to-blue-500/10'
                 },
                 {
                   category: 'Soft Skills',
                   icon: <Award className="w-7 h-7 text-amber-400" />,
-                  skills: ['Active Listening', 'Public Speaking', 'Agricultural Entrepreneurship', 'Team Leadership'],
+                  skills: ['Active Listening', 'Public Speaking', 'Team Leadership'],
                   color: 'from-amber-500/20 to-orange-500/10'
                 },
                 {
@@ -669,15 +955,24 @@ export default function App() {
                   </div>
 
                   <div className="p-6 sm:p-8 pt-0 flex items-center justify-between border-t border-zinc-800/40">
-                    <span className="text-xs text-zinc-400 font-medium">Hover card to upload custom project image</span>
-                    <a 
-                      href={proj.link} 
-                      onClick={(e) => { e.preventDefault(); alert("Project repository & details link available on request via email!"); }}
+                    <span className="text-xs text-zinc-400 font-medium truncate max-w-[55%]">
+                      {proj.gallery
+                        ? `${proj.gallery.length} project photos available`
+                        : proj.link && proj.link !== '#'
+                          ? proj.link.replace(/^https?:\/\//, '').replace(/\/$/, '')
+                          : 'Hover card to upload custom project image'}
+                    </span>
+                    <button 
+                      type="button"
+                      onClick={() => {
+                        setSelectedProject(proj);
+                        setActiveGalleryIdx(0);
+                      }}
                       className="inline-flex items-center space-x-2 px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-indigo-600 text-white font-semibold text-sm shadow-md hover:opacity-95 transition-all"
                     >
-                      <span>Live Details</span>
+                      <span>View Details</span>
                       <ExternalLink className="w-4 h-4" />
-                    </a>
+                    </button>
                   </div>
                 </div>
               ))}
@@ -707,13 +1002,30 @@ export default function App() {
                   darkMode ? 'bg-zinc-900/80 border-zinc-800' : 'bg-white/95 border-indigo-100 shadow-xl'
                 }`}>
                   <div className="space-y-6">
-                    <div className="relative h-44 rounded-2xl overflow-hidden border border-white/10 shadow-inner">
-                      <img src={intern.image} alt={intern.company} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                    <button
+                      type="button"
+                      onClick={() =>
+                        intern.image &&
+                        setEnlargedImage({
+                          src: intern.image,
+                          title: intern.role,
+                          subtitle: `${intern.company} • ${intern.period}`,
+                          gallery: intern.gallery,
+                          activeIdx: 0
+                        })
+                      }
+                      className="relative block w-full h-44 rounded-2xl overflow-hidden border border-white/10 shadow-inner cursor-zoom-in text-left focus:outline-none focus:ring-2 focus:ring-emerald-400"
+                    >
+                      <img src={intern.image} alt={intern.company} className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500" />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent"></div>
                       <span className="absolute bottom-3 left-3 px-3 py-1 rounded-lg bg-indigo-600 text-white text-xs font-bold shadow">
                         {intern.period}
                       </span>
-                    </div>
+                      <span className="absolute top-3 right-3 px-2.5 py-1 rounded-lg bg-black/70 text-white text-xs font-semibold flex items-center space-x-1 opacity-0 group-hover:opacity-100 transition-opacity backdrop-blur-sm border border-white/20">
+                        <ZoomIn className="w-3.5 h-3.5" />
+                        <span>{intern.gallery ? `View ${intern.gallery.length} Photos` : 'Click to enlarge'}</span>
+                      </span>
+                    </button>
 
                     <div className="space-y-2">
                       <h3 className="text-xl font-bold">{intern.role}</h3>
@@ -724,19 +1036,40 @@ export default function App() {
                       {intern.description}
                     </p>
 
-                    <div className="flex flex-wrap gap-2">
-                      {intern.skills.map((s, sIdx) => (
-                        <span key={sIdx} className={`px-3 py-1 rounded-lg text-xs font-medium border ${
-                          darkMode ? 'bg-zinc-950 border-zinc-800 text-teal-300' : 'bg-indigo-50 border-indigo-200 text-indigo-900'
-                        }`}>
-                          {s}
-                        </span>
-                      ))}
-                    </div>
+                    {intern.skills.length > 0 && (
+                      <div className="flex flex-wrap gap-2">
+                        {intern.skills.map((s, sIdx) => (
+                          <span key={sIdx} className={`px-3 py-1 rounded-lg text-xs font-medium border ${
+                            darkMode ? 'bg-zinc-950 border-zinc-800 text-teal-300' : 'bg-indigo-50 border-indigo-200 text-indigo-900'
+                          }`}>
+                            {s}
+                          </span>
+                        ))}
+                      </div>
+                    )}
                   </div>
 
                   <div className="pt-6 mt-6 border-t border-zinc-800/45 flex items-center justify-between text-xs text-zinc-400">
-                    <span>Verified Internship</span>
+                    {intern.gallery && intern.gallery.length > 0 ? (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setEnlargedImage({
+                            src: intern.image || intern.gallery![0].src,
+                            title: intern.role,
+                            subtitle: `${intern.company} • ${intern.period}`,
+                            gallery: intern.gallery,
+                            activeIdx: 0
+                          })
+                        }
+                        className="inline-flex items-center space-x-1.5 text-emerald-400 font-semibold hover:underline"
+                      >
+                        <Images className="w-4 h-4" />
+                        <span>View Training Gallery ({intern.gallery.length} photos)</span>
+                      </button>
+                    ) : (
+                      <span>Verified Internship</span>
+                    )}
                     <CheckCircle2 className="w-4 h-4 text-emerald-400" />
                   </div>
                 </div>
@@ -830,7 +1163,7 @@ export default function App() {
                 Certifications & Achievements
               </h2>
               <p className={`text-base sm:text-lg ${darkMode ? 'text-zinc-300' : 'text-zinc-600'}`}>
-                Verified certifications in Java Full Stack, Embedded Systems, Blockchain, and NCC achievements.
+                Verified certifications in Java Full Stack, Agriculture Engineering, Hackathon participation, Industrial Visits, and NCC achievements.
               </p>
             </div>
 
@@ -840,10 +1173,20 @@ export default function App() {
                   darkMode ? 'bg-zinc-900/85 border-zinc-800' : 'bg-white/95 border-indigo-100 shadow-xl'
                 }`}>
                   <div>
-                    {/* Certification Image Banner with Upload Photo Feature */}
-                    <div className="relative h-52 overflow-hidden">
+                    {/* Certification Image Banner with Click-to-Enlarge & Upload Photo Feature */}
+                    <div
+                      onClick={() =>
+                        cert.image &&
+                        setEnlargedImage({
+                          src: cert.image,
+                          title: cert.title,
+                          subtitle: `${cert.issuer} • ${cert.date}`
+                        })
+                      }
+                      className="relative h-56 overflow-hidden cursor-zoom-in"
+                    >
                       <img src={cert.image} alt={cert.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent"></div>
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent"></div>
                       
                       <div className="absolute top-4 left-4">
                         <span className="px-3.5 py-1.5 rounded-full bg-amber-500 text-zinc-950 font-bold text-xs shadow-lg">
@@ -851,9 +1194,16 @@ export default function App() {
                         </span>
                       </div>
 
-                      {/* Upload Photo Button for Certification Card */}
-                      <div className="absolute top-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity">
-                        <label className="cursor-pointer bg-black/70 hover:bg-black text-white px-3 py-1.5 rounded-xl text-xs font-medium flex items-center space-x-1.5 border border-white/20 backdrop-blur-md">
+                      {/* Enlarge & Upload Photo Buttons for Certification Card */}
+                      <div className="absolute top-4 right-4 flex items-center space-x-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <span className="bg-black/70 text-white px-2.5 py-1.5 rounded-xl text-xs font-medium flex items-center space-x-1 border border-white/20 backdrop-blur-md">
+                          <ZoomIn className="w-3.5 h-3.5" />
+                          <span>Enlarge</span>
+                        </span>
+                        <label
+                          onClick={(e) => e.stopPropagation()}
+                          className="cursor-pointer bg-black/70 hover:bg-black text-white px-3 py-1.5 rounded-xl text-xs font-medium flex items-center space-x-1.5 border border-white/20 backdrop-blur-md"
+                        >
                           <Upload className="w-3.5 h-3.5" />
                           <span>Upload Photo</span>
                           <input 
@@ -877,9 +1227,9 @@ export default function App() {
                     </div>
 
                     <div className="p-6 sm:p-8 space-y-4">
-                      <div className="flex items-center justify-between">
+                      <div className="flex items-center justify-between gap-2">
                         <span className="text-sm font-semibold text-emerald-400">{cert.issuer}</span>
-                        <span className={`text-xs font-mono px-3 py-1 rounded-lg border ${darkMode ? 'bg-zinc-800 border-zinc-700 text-zinc-300' : 'bg-indigo-50 border-indigo-200 text-indigo-900'}`}>
+                        <span className={`text-xs font-mono px-3 py-1 rounded-lg border shrink-0 ${darkMode ? 'bg-zinc-800 border-zinc-700 text-zinc-300' : 'bg-indigo-50 border-indigo-200 text-indigo-900'}`}>
                           ID: {cert.credentialId}
                         </span>
                       </div>
@@ -887,7 +1237,7 @@ export default function App() {
                   </div>
 
                   <div className="p-6 sm:p-8 pt-0 flex items-center justify-between border-t border-zinc-800/40 text-xs text-zinc-400">
-                    <span>Hover card to customize credential image</span>
+                    <span>Click certificate image to view full size</span>
                     <CheckCircle2 className="w-5 h-5 text-emerald-400" />
                   </div>
                 </div>
@@ -1100,8 +1450,8 @@ export default function App() {
               <div className="space-y-4">
                 <h3 className="text-xl font-bold border-l-4 border-indigo-400 pl-3">Internships & Experience</h3>
                 <ul className="list-disc pl-5 space-y-2 text-sm">
-                  <li><strong className="text-emerald-400">Industrial Intern, Aavin Industries:</strong> Dairy processing operations & agriculture machinery analysis.</li>
-                  <li><strong className="text-emerald-400">Data Science Intern — Entrepreneurship in Agriculture:</strong> Data science fundamentals & agripreneurship innovation.</li>
+                  <li><strong className="text-emerald-400">Industrial Intern, Aavin Industries:</strong> Dairy processing operations & automated quality control systems.</li>
+                  <li><strong className="text-emerald-400">Entrepreneurship in Agriculture, AgriTech Innovation Cell:</strong> Entrepreneurship and innovation in the agriculture sector.</li>
                   <li><strong className="text-emerald-400">Embedded Systems Intern, IPCS Global:</strong> Microcontroller platforms & IoT hands-on implementation.</li>
                 </ul>
               </div>
@@ -1109,18 +1459,20 @@ export default function App() {
               <div className="space-y-4">
                 <h3 className="text-xl font-bold border-l-4 border-purple-400 pl-3">Projects</h3>
                 <ul className="list-disc pl-5 space-y-2 text-sm">
-                  <li><strong className="text-emerald-400">AGRI-SYNC:</strong> Smart agricultural management platform using Java, Spring Boot, MySQL.</li>
-                  <li><strong className="text-emerald-400">Footstep Power Generator:</strong> Embedded systems & IoT project converting footstep mechanical energy to electrical power.</li>
+                  <li><strong className="text-emerald-400">AGRI-SYNC:</strong> Smart agricultural management platform built and deployed using Google AI Studio, GitHub, and Vercel Connection.</li>
+                  <li><strong className="text-emerald-400">Footstep Generator Dual System:</strong> Power generator converting footstep mechanical energy to electrical power using Dual System Integration, Arduino UNO, and Piezoelectric sensors.</li>
                 </ul>
               </div>
 
               <div className="space-y-4">
                 <h3 className="text-xl font-bold border-l-4 border-amber-400 pl-3">Certifications & Honors</h3>
                 <ul className="list-disc pl-5 space-y-2 text-sm">
-                  <li>Embedded Systems Certification – IPCS Global</li>
+                  <li>Science Tech Fest 2025 (TechSynergy) – 2nd Prize in Project Expo (DSU)</li>
                   <li>Java Full Stack Development Certification – IPCS Global</li>
-                  <li>Hackathon Certificate – Blockchain Technology</li>
-                  <li>NCC ‘B’ Certificate & District Level Gold Medal (Dance & Parade)</li>
+                  <li>Food Processing & Value Addition Certificate Course – Dept. of Agriculture Engineering, DSU</li>
+                  <li>DSU HACK-O-VERSE '24 – Hackathon Participation Certificate</li>
+                  <li>NCC ‘B’ Certificate (Grade ‘A’), CATC Camp Certificate & District Level Gold Medal</li>
+                  <li>Industrial Visit Certificate – Benchmark Tea & Chocolate Factory, Ooty</li>
                 </ul>
               </div>
 
@@ -1133,6 +1485,310 @@ export default function App() {
                 </button>
               </div>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Project Details & Gallery Modal */}
+      {selectedProject && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-fadeIn"
+          onClick={() => setSelectedProject(null)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className={`relative w-full max-w-5xl max-h-[92vh] overflow-y-auto rounded-3xl border p-6 sm:p-10 shadow-2xl ${
+              darkMode ? 'bg-zinc-950 border-indigo-900/60 text-zinc-100' : 'bg-white border-indigo-200 text-zinc-900'
+            }`}
+          >
+            <button
+              type="button"
+              onClick={() => setSelectedProject(null)}
+              className="absolute top-5 right-5 z-20 p-2.5 rounded-xl bg-zinc-800/90 text-white hover:bg-zinc-700 transition-colors"
+              aria-label="Close project details"
+            >
+              <X className="w-5 h-5" />
+            </button>
+
+            <div className="space-y-6">
+              {/* Header */}
+              <div className="pr-12 space-y-3">
+                <div className="inline-flex items-center space-x-2 px-3.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-xs font-bold uppercase tracking-wider">
+                  <Images className="w-3.5 h-3.5" />
+                  <span>{selectedProject.category}</span>
+                </div>
+                <h2 className="text-2xl sm:text-4xl font-black bg-gradient-to-r from-emerald-400 via-teal-300 to-indigo-400 bg-clip-text text-transparent">
+                  {selectedProject.title}
+                </h2>
+                <p className={`text-sm sm:text-base leading-relaxed ${darkMode ? 'text-zinc-300' : 'text-zinc-700'}`}>
+                  {selectedProject.description}
+                </p>
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                  <div className="flex flex-wrap gap-2">
+                    {selectedProject.tech.map((t, idx) => (
+                      <span
+                        key={idx}
+                        className={`px-3 py-1 rounded-xl text-xs font-semibold border ${
+                          darkMode ? 'bg-zinc-900 border-zinc-700 text-teal-300' : 'bg-indigo-50 border-indigo-200 text-indigo-800'
+                        }`}
+                      >
+                        {t}
+                      </span>
+                    ))}
+                  </div>
+                  {selectedProject.link && selectedProject.link !== '#' && (
+                    <a
+                      href={selectedProject.link}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center space-x-2 px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-indigo-600 text-white font-semibold text-xs sm:text-sm shadow-md hover:opacity-95 transition-all"
+                    >
+                      <span>Open Live App</span>
+                      <ExternalLink className="w-4 h-4" />
+                    </a>
+                  )}
+                </div>
+              </div>
+
+              {/* Main Photo Showcase + Thumbnails */}
+              {selectedProject.gallery && selectedProject.gallery.length > 0 ? (
+                <div className="space-y-4">
+                  <div className={`relative rounded-2xl overflow-hidden border ${darkMode ? 'bg-zinc-900 border-zinc-800' : 'bg-zinc-100 border-indigo-100'}`}>
+                    <div className="relative h-72 sm:h-[420px] flex items-center justify-center bg-black/90">
+                      <img
+                        src={selectedProject.gallery[activeGalleryIdx].src}
+                        alt={selectedProject.gallery[activeGalleryIdx].caption}
+                        className="max-h-full max-w-full object-contain"
+                      />
+
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setActiveGalleryIdx((prev) =>
+                            prev === 0 ? selectedProject.gallery!.length - 1 : prev - 1
+                          )
+                        }
+                        className="absolute left-3 top-1/2 -translate-y-1/2 p-2.5 rounded-full bg-black/70 hover:bg-black text-white border border-white/20 transition-all"
+                        aria-label="Previous photo"
+                      >
+                        <ChevronLeft className="w-5 h-5" />
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setActiveGalleryIdx((prev) =>
+                            prev === selectedProject.gallery!.length - 1 ? 0 : prev + 1
+                          )
+                        }
+                        className="absolute right-3 top-1/2 -translate-y-1/2 p-2.5 rounded-full bg-black/70 hover:bg-black text-white border border-white/20 transition-all"
+                        aria-label="Next photo"
+                      >
+                        <ChevronRight className="w-5 h-5" />
+                      </button>
+
+                      <div className="absolute top-3 left-3 px-3 py-1 rounded-full bg-black/75 text-white text-xs font-bold border border-white/15">
+                        {activeGalleryIdx + 1} / {selectedProject.gallery.length}
+                      </div>
+                    </div>
+
+                    <div className={`px-4 py-3 text-sm font-medium ${darkMode ? 'bg-zinc-900 text-zinc-200' : 'bg-indigo-50 text-indigo-950'}`}>
+                      {selectedProject.gallery[activeGalleryIdx].caption}
+                    </div>
+                  </div>
+
+                  {/* Thumbnail Grid of All Uploaded Project Images */}
+                  <div className="grid grid-cols-4 sm:grid-cols-8 gap-2.5">
+                    {selectedProject.gallery.map((item, idx) => (
+                      <button
+                        key={idx}
+                        type="button"
+                        onClick={() => setActiveGalleryIdx(idx)}
+                        className={`relative aspect-square rounded-xl overflow-hidden border-2 transition-all ${
+                          activeGalleryIdx === idx
+                            ? 'border-emerald-400 scale-105 shadow-lg shadow-emerald-500/30'
+                            : darkMode
+                              ? 'border-zinc-800 opacity-70 hover:opacity-100'
+                              : 'border-indigo-100 opacity-75 hover:opacity-100'
+                        }`}
+                      >
+                        <img
+                          src={item.src}
+                          alt={item.caption}
+                          className="w-full h-full object-cover"
+                        />
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ) : selectedProject.link && selectedProject.link !== '#' ? (
+                <div className={`rounded-2xl overflow-hidden border ${darkMode ? 'border-zinc-800 bg-zinc-900' : 'border-indigo-200 bg-indigo-50/50'}`}>
+                  <div className={`flex items-center justify-between px-4 py-2.5 border-b text-xs ${darkMode ? 'border-zinc-800 bg-zinc-900 text-zinc-300' : 'border-indigo-100 bg-white text-zinc-700'}`}>
+                    <span className="font-mono truncate">{selectedProject.link}</span>
+                    <a
+                      href={selectedProject.link}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center space-x-1 font-semibold text-emerald-400 hover:underline shrink-0 ml-3"
+                    >
+                      <span>Open in New Tab</span>
+                      <ExternalLink className="w-3.5 h-3.5" />
+                    </a>
+                  </div>
+                  <iframe
+                    src={selectedProject.link}
+                    title={selectedProject.title}
+                    className="w-full h-[460px] bg-white"
+                    loading="lazy"
+                  />
+                </div>
+              ) : (
+                <div className="rounded-2xl overflow-hidden border border-zinc-800/40">
+                  <img
+                    src={selectedProject.image}
+                    alt={selectedProject.title}
+                    className="w-full max-h-96 object-cover"
+                  />
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Enlarged Image & Training Gallery Lightbox Modal */}
+      {enlargedImage && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-md animate-fadeIn"
+          onClick={() => setEnlargedImage(null)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className={`relative max-w-5xl w-full max-h-[92vh] flex flex-col rounded-3xl overflow-hidden border shadow-2xl ${
+              darkMode ? 'bg-zinc-950 border-indigo-900/60 text-zinc-100' : 'bg-white border-indigo-200 text-zinc-900'
+            }`}
+          >
+            <div className={`flex items-center justify-between px-6 py-4 border-b ${darkMode ? 'border-zinc-800 bg-zinc-900/80' : 'border-indigo-100 bg-indigo-50/70'}`}>
+              <div>
+                <h3 className="text-lg sm:text-xl font-bold">{enlargedImage.title}</h3>
+                {enlargedImage.subtitle && (
+                  <p className="text-xs sm:text-sm text-emerald-400 font-medium">{enlargedImage.subtitle}</p>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={() => setEnlargedImage(null)}
+                className="p-2 rounded-xl bg-zinc-800/90 text-white hover:bg-zinc-700 transition-colors"
+                aria-label="Close enlarged image"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {enlargedImage.gallery && enlargedImage.gallery.length > 0 ? (
+              <div className="p-4 sm:p-6 overflow-y-auto space-y-4">
+                {(() => {
+                  const currentIdx = enlargedImage.activeIdx ?? 0;
+                  const currentItem = enlargedImage.gallery[currentIdx];
+                  return (
+                    <>
+                      <div className={`relative rounded-2xl overflow-hidden border ${darkMode ? 'bg-zinc-900 border-zinc-800' : 'bg-zinc-100 border-indigo-100'}`}>
+                        <div className="relative h-72 sm:h-[440px] flex items-center justify-center bg-black/95">
+                          <img
+                            src={currentItem.src}
+                            alt={currentItem.caption}
+                            className="max-h-full max-w-full object-contain"
+                          />
+
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setEnlargedImage((prev) =>
+                                prev && prev.gallery
+                                  ? {
+                                      ...prev,
+                                      activeIdx:
+                                        (prev.activeIdx ?? 0) === 0
+                                          ? prev.gallery.length - 1
+                                          : (prev.activeIdx ?? 0) - 1
+                                    }
+                                  : prev
+                              )
+                            }
+                            className="absolute left-3 top-1/2 -translate-y-1/2 p-2.5 rounded-full bg-black/75 hover:bg-black text-white border border-white/20 transition-all"
+                            aria-label="Previous training photo"
+                          >
+                            <ChevronLeft className="w-5 h-5" />
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setEnlargedImage((prev) =>
+                                prev && prev.gallery
+                                  ? {
+                                      ...prev,
+                                      activeIdx:
+                                        (prev.activeIdx ?? 0) === prev.gallery.length - 1
+                                          ? 0
+                                          : (prev.activeIdx ?? 0) + 1
+                                    }
+                                  : prev
+                              )
+                            }
+                            className="absolute right-3 top-1/2 -translate-y-1/2 p-2.5 rounded-full bg-black/75 hover:bg-black text-white border border-white/20 transition-all"
+                            aria-label="Next training photo"
+                          >
+                            <ChevronRight className="w-5 h-5" />
+                          </button>
+
+                          <div className="absolute top-3 left-3 px-3 py-1 rounded-full bg-black/75 text-white text-xs font-bold border border-white/15">
+                            {currentIdx + 1} / {enlargedImage.gallery.length}
+                          </div>
+                        </div>
+
+                        <div className={`px-4 py-3 text-sm font-medium ${darkMode ? 'bg-zinc-900 text-zinc-200' : 'bg-indigo-50 text-indigo-950'}`}>
+                          {currentItem.caption}
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-9 gap-2">
+                        {enlargedImage.gallery.map((item, gIdx) => (
+                          <button
+                            key={gIdx}
+                            type="button"
+                            onClick={() =>
+                              setEnlargedImage((prev) => (prev ? { ...prev, activeIdx: gIdx } : prev))
+                            }
+                            className={`relative aspect-square rounded-xl overflow-hidden border-2 transition-all ${
+                              currentIdx === gIdx
+                                ? 'border-emerald-400 scale-105 shadow-lg shadow-emerald-500/30'
+                                : darkMode
+                                  ? 'border-zinc-800 opacity-70 hover:opacity-100'
+                                  : 'border-indigo-100 opacity-75 hover:opacity-100'
+                            }`}
+                          >
+                            <img
+                              src={item.src}
+                              alt={item.caption}
+                              className="w-full h-full object-cover"
+                            />
+                          </button>
+                        ))}
+                      </div>
+                    </>
+                  );
+                })()}
+              </div>
+            ) : (
+              <div className="p-4 sm:p-6 overflow-auto flex items-center justify-center bg-black/95">
+                <img
+                  src={enlargedImage.src}
+                  alt={enlargedImage.title}
+                  className="max-h-[76vh] w-auto max-w-full object-contain rounded-xl shadow-2xl"
+                />
+              </div>
+            )}
           </div>
         </div>
       )}
